@@ -501,6 +501,89 @@
     color: var(--muted);
   }
 
+  /* ── 本週詞語解釋與造句樣式 ── */
+  .phrase-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .phrase-card {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 20px;
+    background: var(--paper);
+    page-break-inside: avoid;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .phrase-header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid var(--soft);
+  }
+  .phrase-num {
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: var(--accent);
+  }
+  .phrase-word {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--primary);
+    letter-spacing: .06em;
+  }
+  .phrase-zhuyin {
+    font-size: 0.95rem;
+    color: var(--muted);
+    background: var(--soft);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .phrase-row {
+    font-size: 1.12rem;
+    line-height: 1.85;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .phrase-row-label {
+    font-weight: 700;
+    color: var(--primary);
+    margin-right: 4px;
+  }
+  .phrase-highlight {
+    font-weight: 700;
+    color: var(--primary);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 1px;
+  }
+  .phrase-write-block {
+    margin-top: 10px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .phrase-write-label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .phrase-write-line {
+    display: block;
+    border-bottom: 1.5px solid #999;
+    height: 32px;
+    margin-top: 6px;
+  }
+  .phrase-answer-block {
+    margin-bottom: 28px;
+  }
+
   /* ── 垂直生字簿樣式 (直式) ── */
   .vocab-cards {
     display: flex;
@@ -728,7 +811,8 @@
       padding: 0;
     }
     .sheet-section { page-break-inside: avoid; }
-    .sheet-section.reading-section { page-break-inside: auto; break-inside: auto; }
+    .sheet-section.reading-section,
+    .sheet-section.phrase-section { page-break-inside: auto; break-inside: auto; }
     .sheet-section-title { page-break-after: avoid; break-after: avoid; }
     .question-list li,
     .reading-task-card,
@@ -739,7 +823,9 @@
     .reading-because,
     .reading-open-lines,
     .reading-ans-group,
-    .reading-ans-row {
+    .reading-ans-row,
+    .phrase-card,
+    .phrase-write-block {
       page-break-inside: avoid;
       break-inside: avoid;
     }
@@ -816,6 +902,15 @@
         </select>
       </label>
 
+      <label class="ctrl-label">
+        詞語造句：
+        <select id="phrase-mode">
+          <option value="none">不產生</option>
+          <option value="explain_example" selected>解釋＋例句＋造句（5詞）</option>
+          <option value="explain_only">解釋＋造句・無例句（5詞）</option>
+        </select>
+      </label>
+
       <button class="btn-generate" id="gen-btn" onclick="generate()">
         <div class="spinner" id="spinner"></div>
         <span id="gen-label">✨ 產生學習單</span>
@@ -861,6 +956,12 @@
         <div class="vocab-cards" id="sheet-vocab"></div>
       </div>
 
+      <!-- phrases: explanation + sentence-making -->
+      <div class="sheet-section phrase-section" id="section-phrases" style="display:none;">
+        <div class="sheet-section-title" id="sheet-phrases-title">💬 本週詞語解釋與造句（共5詞）</div>
+        <div class="phrase-cards" id="sheet-phrases"></div>
+      </div>
+
       <!-- math -->
       <div class="sheet-section">
         <div class="sheet-section-title">🔢 數學練習（共30題）</div>
@@ -883,6 +984,10 @@
       <div id="reading-answer-block" class="reading-answer-block" style="display:none;">
         <div class="sheet-section-title">📖 閱讀測驗參考答案</div>
         <div id="reading-answer-list"></div>
+      </div>
+      <div id="phrase-answer-block" class="phrase-answer-block" style="display:none;">
+        <div class="sheet-section-title">💬 詞語解釋與參考例句</div>
+        <div id="phrase-answer-list"></div>
       </div>
       <div id="math-answer-block" style="display:none;">
         <div class="sheet-section-title" id="math-answer-title">🔢 數學參考答案</div>
@@ -1241,6 +1346,32 @@ async function callGeminiJson(apiKey, systemPrompt, userPrompt, validateFn, maxA
   throw lastErr;
 }
 
+function getPhrasePrompt(grade, article) {
+  return `
+以下是一篇給國小${grade}年級程度、認知能力不同的學生（含身心障礙學生）閱讀的文章：
+
+【文章】
+${article}
+
+請從文章中挑出 5 個最實用、不重複的重點語詞（2～4個字的詞語，不要選單一字），幫助學生理解詞義並練習造句。
+每個詞語物件含：
+- "word"（2～4字詞語，例如 "急救"）
+- "zhuyin"（對應每個字的注音，以空白隔開，例如 "ㄐㄧˊ ㄐㄧㄡˋ"）
+- "meaning"（一句簡單白話解釋，不超過20個字，讓國小學生一看就懂）
+- "example"（一句簡短生活化例句，不超過22個字，一定要包含該詞語）
+
+只輸出精簡純 JSON（共5個詞語即立刻結束，不要多餘換行或重複項目），格式範例：
+{"phrases":[{"word":"急救","zhuyin":"ㄐㄧˊ ㄐㄧㄡˋ","meaning":"趕快幫忙救人，讓受傷的人變安全。","example":"警察幫忙急救，讓暈倒的人醒過來。"}]}
+  `;
+}
+
+function highlightWordInSentence(sentence, word) {
+  const safeSentence = escapeHtml(sentence || '');
+  const safeWord = escapeHtml((word || '').trim());
+  if (!safeWord) return safeSentence;
+  return safeSentence.split(safeWord).join(`<span class="phrase-highlight">${safeWord}</span>`);
+}
+
 async function generate() {
   const apiKey = document.getElementById('api-key').value.trim();
   if (!apiKey) { showError('請先輸入 Gemini API Key！'); return; }
@@ -1255,6 +1386,7 @@ async function generate() {
     const grade = document.getElementById('grade').value;
     const readingLevel = document.getElementById('reading-level').value;
     const mathLevel = document.getElementById('math-level').value;
+    const phraseMode = document.getElementById('phrase-mode').value;
 
     const SYS = '你是一位台灣國小語文老師助理，只輸出精簡純 JSON，不加任何說明或 Markdown 符號，絕不重複循環輸出。';
 
@@ -1279,7 +1411,25 @@ async function generate() {
       }).slice(0, 40);
     }
 
-    // ── 2. Math ──
+    // ── 2. Optional Phrases (Explanation + Example + Sentence-making) ──
+    let phraseData = { phrases: [] };
+    if (phraseMode !== 'none') {
+      const phrasePrompt = getPhrasePrompt(grade, article);
+      phraseData = await callGeminiJson(apiKey, SYS, phrasePrompt, data => (
+        data && Array.isArray(data.phrases) && data.phrases.length > 0
+      ));
+      if (phraseData && Array.isArray(phraseData.phrases)) {
+        const seenWords = new Set();
+        phraseData.phrases = phraseData.phrases.filter(p => {
+          const w = String(p && p.word || '').trim();
+          if (!w || seenWords.has(w)) return false;
+          seenWords.add(w);
+          return true;
+        }).slice(0, 5);
+      }
+    }
+
+    // ── 3. Math ──
     const mathPrompt = getMathPrompt(mathLevel, grade);
     const mathData = await callGeminiJson(apiKey, SYS, mathPrompt + `
 
@@ -1291,7 +1441,7 @@ async function generate() {
       mathData.math = mathData.math.slice(0, 30);
     }
 
-    renderSheet(article, qvData, mathData, readingLevel);
+    renderSheet(article, qvData, mathData, readingLevel, phraseData, phraseMode);
     document.getElementById('preview-area').style.display = 'block';
     document.getElementById('preview-area').scrollIntoView({ behavior: 'smooth' });
 
@@ -1302,7 +1452,7 @@ async function generate() {
   }
 }
 
-function renderSheet(article, qv, math, readingLevel) {
+function renderSheet(article, qv, math, readingLevel, phraseData, phraseMode) {
   // date
   const now = new Date();
   document.getElementById('sheet-date').textContent =
@@ -1380,6 +1530,45 @@ function renderSheet(article, qv, math, readingLevel) {
       </div>`;
   });
 
+  // phrase explanation + sentence-making cards
+  const phraseSection = document.getElementById('section-phrases');
+  const phraseTitle = document.getElementById('sheet-phrases-title');
+  const phraseWrap = document.getElementById('sheet-phrases');
+  const phrases = (phraseMode !== 'none' && phraseData && Array.isArray(phraseData.phrases))
+    ? phraseData.phrases
+    : [];
+  phraseWrap.innerHTML = '';
+  if (phrases.length > 0) {
+    phraseSection.style.display = 'block';
+    phraseTitle.textContent = `💬 本週詞語解釋與造句（共${phrases.length}詞）`;
+    const showExample = phraseMode !== 'explain_only';
+    phraseWrap.innerHTML = phrases.map((p, idx) => {
+      const zhuyinHtml = p.zhuyin
+        ? `<span class="phrase-zhuyin">${escapeHtml(p.zhuyin)}</span>`
+        : '';
+      const exampleHtml = (showExample && p.example)
+        ? `<div class="phrase-row"><span class="phrase-row-label">📝 例句：</span>${highlightWordInSentence(p.example, p.word)}</div>`
+        : '';
+      return `
+        <div class="phrase-card">
+          <div class="phrase-header">
+            <span class="phrase-num">${idx + 1}.</span>
+            <span class="phrase-word">${escapeHtml(p.word || '')}</span>
+            ${zhuyinHtml}
+          </div>
+          <div class="phrase-row"><span class="phrase-row-label">💡 解釋：</span>${escapeHtml(p.meaning || '')}</div>
+          ${exampleHtml}
+          <div class="phrase-write-block">
+            <span class="phrase-write-label">✏️ 換我造句：</span>
+            <span class="phrase-write-line"></span>
+            <span class="phrase-write-line"></span>
+          </div>
+        </div>`;
+    }).join('');
+  } else {
+    phraseSection.style.display = 'none';
+  }
+
   // math - rich situational card layout
   const mathGrid = document.getElementById('sheet-math');
   mathGrid.innerHTML = '';
@@ -1421,10 +1610,13 @@ function renderSheet(article, qv, math, readingLevel) {
   const answerDate = document.getElementById('answer-date');
   const readingAnsBlock = document.getElementById('reading-answer-block');
   const readingAnsList = document.getElementById('reading-answer-list');
+  const phraseAnsBlock = document.getElementById('phrase-answer-block');
+  const phraseAnsList = document.getElementById('phrase-answer-list');
   const mathAnsBlock = document.getElementById('math-answer-block');
 
   if (answerDate) answerDate.textContent = document.getElementById('sheet-date').textContent;
   readingAnsList.innerHTML = '';
+  phraseAnsList.innerHTML = '';
   answerGrid.innerHTML = '';
 
   let hasReadingAnswers = false;
@@ -1460,6 +1652,22 @@ function renderSheet(article, qv, math, readingLevel) {
   }
   readingAnsBlock.style.display = hasReadingAnswers ? 'block' : 'none';
 
+  const hasPhraseAnswers = phrases.length > 0;
+  if (hasPhraseAnswers) {
+    phraseAnsBlock.style.display = 'block';
+    phraseAnsList.innerHTML = `
+      <div class="reading-ans-group">
+        ${phrases.map((p, idx) => `
+          <div class="reading-ans-row">
+            <span class="reading-ans-num">第 ${idx + 1} 詞</span>
+            <span class="reading-ans-val">${escapeHtml(p.word || '')}</span>
+            <span class="reading-ans-q">解釋：${escapeHtml(p.meaning || '')} ／ 參考例句：${escapeHtml(p.example || '—')}</span>
+          </div>`).join('')}
+      </div>`;
+  } else {
+    phraseAnsBlock.style.display = 'none';
+  }
+
   const hasMathAnswers = mathItems.length > 0;
   if (hasMathAnswers) {
     mathAnsBlock.style.display = 'block';
@@ -1473,7 +1681,7 @@ function renderSheet(article, qv, math, readingLevel) {
     mathAnsBlock.style.display = 'none';
   }
 
-  answerSheet.style.display = (hasReadingAnswers || hasMathAnswers) ? 'block' : 'none';
+  answerSheet.style.display = (hasReadingAnswers || hasPhraseAnswers || hasMathAnswers) ? 'block' : 'none';
 }
 
 function getWeekOfMonth(d) {
