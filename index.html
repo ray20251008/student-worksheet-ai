@@ -289,6 +289,218 @@
     height: 22px;
   }
 
+  /* ── 分層閱讀任務樣式 ── */
+  .reading-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .reading-task-card {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    background: var(--paper);
+    page-break-inside: avoid;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .reading-task-header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--soft);
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .reading-task-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--primary);
+  }
+  .reading-task-hint {
+    font-size: 0.92rem;
+    color: var(--muted);
+    background: var(--soft);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .reading-item {
+    padding: 12px 0;
+    border-bottom: 1px dashed #d8e2dc;
+    font-size: 1.15rem;
+    line-height: 1.9;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .reading-item:first-of-type { padding-top: 2px; }
+  .reading-item:last-child { border-bottom: none; padding-bottom: 2px; }
+  .reading-q-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .reading-q-num {
+    font-weight: 900;
+    color: var(--primary);
+    min-width: 28px;
+    flex-shrink: 0;
+  }
+  .reading-q-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .reading-q-text {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .reading-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    margin-top: 10px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .reading-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.12rem;
+    line-height: 1.6;
+  }
+  .chk-box {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: white;
+    flex-shrink: 0;
+  }
+  .reading-word-bank {
+    margin-top: 10px;
+    padding: 8px 14px;
+    background: var(--soft);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 1.08rem;
+    display: inline-block;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .reading-word-bank-label {
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .reading-order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .reading-order-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.12rem;
+    line-height: 1.7;
+  }
+  .order-box {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--ink);
+    border-radius: 5px;
+    background: white;
+    flex-shrink: 0;
+  }
+  .reading-because {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 1.12rem;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .reading-because-label {
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+  .reading-because-line {
+    flex: 1;
+    border-bottom: 1.5px solid #888;
+    height: 26px;
+  }
+  .reading-open-lines {
+    margin-top: 8px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .reading-answer-line {
+    display: block;
+    border-bottom: 1.5px solid #999;
+    margin-top: 8px;
+    height: 28px;
+  }
+
+  /* 教師版閱讀參考答案 */
+  .reading-answer-block {
+    margin-bottom: 28px;
+  }
+  .reading-ans-group {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    background: var(--paper);
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .reading-ans-group-title {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--primary);
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .reading-ans-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 5px 0;
+    border-bottom: 1px dashed #e5e5e5;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .reading-ans-row:last-child { border-bottom: none; }
+  .reading-ans-num {
+    font-weight: 900;
+    color: var(--accent);
+    min-width: 58px;
+    flex-shrink: 0;
+  }
+  .reading-ans-val {
+    font-weight: 700;
+    color: #c0392b;
+  }
+  .reading-ans-q {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
   /* ── 垂直生字簿樣式 (直式) ── */
   .vocab-cards {
     display: flex;
@@ -516,6 +728,21 @@
       padding: 0;
     }
     .sheet-section { page-break-inside: avoid; }
+    .sheet-section.reading-section { page-break-inside: auto; break-inside: auto; }
+    .sheet-section-title { page-break-after: avoid; break-after: avoid; }
+    .question-list li,
+    .reading-task-card,
+    .reading-item,
+    .reading-options,
+    .reading-word-bank,
+    .reading-order-list,
+    .reading-because,
+    .reading-open-lines,
+    .reading-ans-group,
+    .reading-ans-row {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
   }
 </style>
 </head>
@@ -561,6 +788,16 @@
           <option value="4">四年級</option>
           <option value="5">五年級</option>
           <option value="6">六年級</option>
+        </select>
+      </label>
+
+      <label class="ctrl-label">
+        閱讀難度：
+        <select id="reading-level">
+          <option value="original">原本（3題問答）</option>
+          <option value="basic" selected>基礎：找一找</option>
+          <option value="mid">進階：找一找＋想一想</option>
+          <option value="hard">挑戰：找→想→說重點→我覺得</option>
         </select>
       </label>
 
@@ -612,9 +849,10 @@
       </div>
 
       <!-- questions -->
-      <div class="sheet-section">
-        <div class="sheet-section-title">❓ 閱讀測驗（共3題）</div>
+      <div class="sheet-section reading-section" id="section-reading">
+        <div class="sheet-section-title" id="sheet-questions-title">❓ 閱讀測驗（共3題）</div>
         <ul class="question-list" id="sheet-questions"></ul>
+        <div class="reading-tasks" id="sheet-tasks" style="display:none;"></div>
       </div>
 
       <!-- vocab -->
@@ -635,14 +873,21 @@
       <div style="page-break-before:always;"></div>
       <div class="sheet-header" style="margin-top:32px;">
         <div class="title-block">
-          <h2>📋 數學答案（教師版）</h2>
+          <h2>📋 參考答案（教師版）</h2>
           <p id="answer-date"></p>
         </div>
         <div class="meta" style="color:#c0392b;font-weight:700;">
           ⚠️ 請勿發給學生
         </div>
       </div>
-      <div class="answer-grid" id="answer-grid"></div>
+      <div id="reading-answer-block" class="reading-answer-block" style="display:none;">
+        <div class="sheet-section-title">📖 閱讀測驗參考答案</div>
+        <div id="reading-answer-list"></div>
+      </div>
+      <div id="math-answer-block" style="display:none;">
+        <div class="sheet-section-title" id="math-answer-title">🔢 數學參考答案</div>
+        <div class="answer-grid" id="answer-grid"></div>
+      </div>
     </div>
   </div>
 
@@ -758,29 +1003,18 @@ function setLoading(on) {
   document.getElementById('gen-btn').disabled = on;
 }
 
-function showError(msg) {
-  document.getElementById('error-box').innerHTML =
-    `<div class="error-msg">⚠️ ${msg}</div>`;
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-async function generate() {
-  const apiKey = document.getElementById('api-key').value.trim();
-  if (!apiKey) { showError('請先輸入 Gemini API Key！'); return; }
-  localStorage.setItem('gemini_api_key', apiKey);
-
-  const article = document.getElementById('article-input').value.trim();
-  if (!article) { showError('請先貼入文章內容！'); return; }
-  document.getElementById('error-box').innerHTML = '';
-  setLoading(true);
-
-  try {
-    const grade = document.getElementById('grade').value;
-    const mathLevel = document.getElementById('math-level').value;
-
-    const SYS = '你是一位台灣國小語文老師助理，只輸出 JSON，不加任何說明或 Markdown 符號。';
-
-    // ── 1. Questions + Vocab ──
-    const qvRaw = await callGemini(apiKey, SYS, `
+function getReadingVocabPrompt(readingLevel, grade, article) {
+  if (readingLevel === 'original') {
+    return `
 以下是一篇適合國小${grade}年級學生的文章：
 
 【文章】
@@ -796,7 +1030,165 @@ ${article}
 
 只輸出純 JSON，格式：
 {"questions":[{"q":"..."}],"vocab":[{"char":"","zhuyin":"","radical":"","strokes":0}]}
-    `);
+    `;
+  }
+
+  const taskSpecs = {
+    t1: `- 任務一：name 為 "任務一：找一找"，hint 為 "答案在文章裡"（PIRLS ① 直接提取，答案直接寫在文章裡），共 3 題，依序包含：
+    1) type: "choice"（選擇題，3 個選項）
+    2) type: "truefalse"（是非題，寫一句敘述，options 為 []，answer 只能是 "對" 或 "不對"）
+    3) type: "fill"（選詞填空，題目裡必須有（　）空格，options 放 3 個候選詞語，answer 為正確詞語）`,
+    t2: `- 任務二：name 為 "任務二：想一想"，hint 為 "文章沒寫，但推得出來"（PIRLS ② 直接推論），共 2 題，依序包含：
+    1) type: "choice"（問「為什麼」的推論選擇題，3 個選項）
+    2) type: "order"（排順序，題目請學生排發生先後順序，options 放 3 件文章中的事件且必須打亂順序，answer 依 options 的排列順序寫出各選項對應的 1、2、3 數字，例如 "3、1、2"）`,
+    t3: `- 任務三：name 為 "任務三：說重點"，hint 為 "整篇在說什麼"（PIRLS ③ 詮釋整合），共 1 題：
+    1) type: "choice"（選文章主旨的選擇題，3 個選項）`,
+    t4: `- 任務四：name 為 "任務四：我覺得"，hint 為 "說說你的看法"（PIRLS ④ 比較評估），共 2 題，依序包含：
+    1) type: "opinion"（提出一個看法讓學生選同意或不同意並寫原因，options 為 []，answer 寫一句簡短參考答案）
+    2) type: "open"（簡短開放提問，連結生活經驗，options 為 []，answer 寫一句簡短參考答案）`
+  };
+
+  const levelMap = {
+    basic: { keys: ['t1'], totalTasks: 1, totalItems: 3 },
+    mid:   { keys: ['t1', 't2'], totalTasks: 2, totalItems: 5 },
+    hard:  { keys: ['t1', 't2', 't3', 't4'], totalTasks: 4, totalItems: 8 }
+  };
+  const cfg = levelMap[readingLevel] || levelMap.basic;
+  const selectedTaskDesc = cfg.keys.map(k => taskSpecs[k]).join('\n');
+
+  return `
+以下是一篇給國小${grade}年級程度、認知能力不同的學生（含身心障礙學生）閱讀的文章：
+
+【文章】
+${article}
+
+請完成兩件事，以 JSON 格式回傳：
+1. "tasks"：請設計閱讀理解分層提問，只能包含以下 ${cfg.totalTasks} 個任務（共 ${cfg.totalItems} 題，不可多出也不可少出）：
+${selectedTaskDesc}
+
+【出題規則】
+- 讀者是國小${grade}年級程度、認知能力不同的學生（含身心障礙學生），用字要簡單、句子要短。
+- 每題題目（q）不超過 25 個字。
+- 選項（options）最多 3 個，每個不超過 12 個字，只有 1 個正確答案。
+- choice 與 fill 的正確答案位置要隨機分配，不要總是放在第一個。
+- truefalse 的 options 必須是 []，answer 只能是 "對" 或 "不對"。
+- fill 的 q 裡面必須包含（　）空格，answer 必須是 options 裡的其中一個詞語。
+- order 的 options 必須打亂原本發生的順序（不能直接是 1、2、3），answer 依 options 的順序寫出對應數字（例如 "3、1、2"）。
+- opinion 與 open 的 options 必須是 []，answer 寫一句簡短的參考答案。
+
+2. "vocab"：從文章中盡量選出最多40個重要生字（若文章不夠長則盡量多選），每個物件含：
+   - "char"（單一漢字）
+   - "zhuyin"（根據文章上下文，只給一個正確的注音，不可給多個，例如 ㄅㄠ）
+   - "radical"（部首，例如 木）
+   - "strokes"（總筆畫數，數字）
+
+只輸出純 JSON，格式範例：
+{
+  "tasks": [
+    {
+      "name": "任務一：找一找",
+      "hint": "答案在文章裡",
+      "items": [
+        {"type": "choice", "q": "冬至這天，大家常吃什麼？", "options": ["粽子", "湯圓", "月餅"], "answer": "湯圓"},
+        {"type": "truefalse", "q": "阿明和爸爸一起做湯圓。", "options": [], "answer": "不對"},
+        {"type": "fill", "q": "湯圓是用（　）做的。", "options": ["麵粉", "糯米粉", "白米"], "answer": "糯米粉"}
+      ]
+    }
+  ],
+  "vocab": [
+    {"char": "冬", "zhuyin": "ㄉㄨㄥ", "radical": "冫", "strokes": 5}
+  ]
+}
+  `;
+}
+
+function renderReadingItem(item, qNum) {
+  const type = String(item.type || 'open').toLowerCase().trim();
+  const qText = escapeHtml(item.q || '');
+  const opts = Array.isArray(item.options) ? item.options : [];
+  let bodyHtml = '';
+
+  if (type === 'choice') {
+    const optsHtml = opts.map(opt => `
+      <div class="reading-opt">
+        <span class="chk-box"></span>
+        <span>${escapeHtml(opt)}</span>
+      </div>`).join('');
+    bodyHtml = `<div class="reading-options">${optsHtml}</div>`;
+  } else if (type === 'truefalse') {
+    bodyHtml = `
+      <div class="reading-options">
+        <div class="reading-opt"><span class="chk-box"></span><span>⭕ 對</span></div>
+        <div class="reading-opt"><span class="chk-box"></span><span>❌ 不對</span></div>
+      </div>`;
+  } else if (type === 'fill') {
+    const words = opts.map(opt => escapeHtml(opt)).join('／');
+    bodyHtml = `
+      <div class="reading-word-bank">
+        <span class="reading-word-bank-label">詞語：</span>${words}
+      </div>`;
+  } else if (type === 'order') {
+    const rowsHtml = opts.map(opt => `
+      <div class="reading-order-row">
+        <span class="order-box"></span>
+        <span>${escapeHtml(opt)}</span>
+      </div>`).join('');
+    bodyHtml = `<div class="reading-order-list">${rowsHtml}</div>`;
+  } else if (type === 'opinion') {
+    bodyHtml = `
+      <div class="reading-options">
+        <div class="reading-opt"><span class="chk-box"></span><span>👍 同意</span></div>
+        <div class="reading-opt"><span class="chk-box"></span><span>👎 不同意</span></div>
+      </div>
+      <div class="reading-because">
+        <span class="reading-because-label">因為：</span>
+        <span class="reading-because-line"></span>
+      </div>`;
+  } else {
+    bodyHtml = `
+      <div class="reading-open-lines">
+        <span class="reading-answer-line"></span>
+        <span class="reading-answer-line"></span>
+      </div>`;
+  }
+
+  return `
+    <div class="reading-item">
+      <div class="reading-q-row">
+        <span class="reading-q-num">${qNum}.</span>
+        <div class="reading-q-body">
+          <div class="reading-q-text">${qText}</div>
+          ${bodyHtml}
+        </div>
+      </div>
+    </div>`;
+}
+
+function showError(msg) {
+  document.getElementById('error-box').innerHTML =
+    `<div class="error-msg">⚠️ ${escapeHtml(msg)}</div>`;
+}
+
+async function generate() {
+  const apiKey = document.getElementById('api-key').value.trim();
+  if (!apiKey) { showError('請先輸入 Gemini API Key！'); return; }
+  localStorage.setItem('gemini_api_key', apiKey);
+
+  const article = document.getElementById('article-input').value.trim();
+  if (!article) { showError('請先貼入文章內容！'); return; }
+  document.getElementById('error-box').innerHTML = '';
+  setLoading(true);
+
+  try {
+    const grade = document.getElementById('grade').value;
+    const readingLevel = document.getElementById('reading-level').value;
+    const mathLevel = document.getElementById('math-level').value;
+
+    const SYS = '你是一位台灣國小語文老師助理，只輸出 JSON，不加任何說明或 Markdown 符號。';
+
+    // ── 1. Questions + Vocab ──
+    const qvPrompt = getReadingVocabPrompt(readingLevel, grade, article);
+    const qvRaw = await callGemini(apiKey, SYS, qvPrompt);
 
     // ── 2. Math ──
     const mathPrompt = getMathPrompt(mathLevel, grade);
@@ -819,7 +1211,7 @@ ${article}
 
     const mathData = JSON.parse(clean(mathRaw));
 
-    renderSheet(article, qvData, mathData);
+    renderSheet(article, qvData, mathData, readingLevel);
     document.getElementById('preview-area').style.display = 'block';
     document.getElementById('preview-area').scrollIntoView({ behavior: 'smooth' });
 
@@ -830,7 +1222,7 @@ ${article}
   }
 }
 
-function renderSheet(article, qv, math) {
+function renderSheet(article, qv, math, readingLevel) {
   // date
   const now = new Date();
   document.getElementById('sheet-date').textContent =
@@ -839,30 +1231,67 @@ function renderSheet(article, qv, math) {
   // article
   document.getElementById('sheet-article').textContent = article;
 
-  // questions
+  // questions (original vs tiered tasks)
+  const qTitle = document.getElementById('sheet-questions-title');
   const qList = document.getElementById('sheet-questions');
+  const taskWrap = document.getElementById('sheet-tasks');
   qList.innerHTML = '';
-  (qv.questions || []).forEach((item, i) => {
-    qList.innerHTML += `
-      <li>
-        <span class="q-num">${i+1}.</span>
-        <div>
-          ${item.q}
-          <span class="answer-line"></span>
-          <span class="answer-line"></span>
-        </div>
-      </li>`;
-  });
+  taskWrap.innerHTML = '';
+
+  const tasks = Array.isArray(qv && qv.tasks) ? qv.tasks : [];
+  const isTiered = readingLevel !== 'original' && tasks.length > 0;
+
+  if (isTiered) {
+    qList.style.display = 'none';
+    taskWrap.style.display = 'flex';
+    let qNum = 0;
+    const cardsHtml = tasks.map(task => {
+      const items = Array.isArray(task.items) ? task.items : [];
+      const itemsHtml = items.map(item => {
+        qNum += 1;
+        return renderReadingItem(item, qNum);
+      }).join('');
+      const hintHtml = task.hint
+        ? `<span class="reading-task-hint">💡 ${escapeHtml(task.hint)}</span>`
+        : '';
+      return `
+        <div class="reading-task-card">
+          <div class="reading-task-header">
+            <span class="reading-task-title">${escapeHtml(task.name || '')}</span>
+            ${hintHtml}
+          </div>
+          ${itemsHtml}
+        </div>`;
+    }).join('');
+    taskWrap.innerHTML = cardsHtml;
+    qTitle.textContent = `❓ 閱讀測驗（共${qNum}題）`;
+  } else {
+    taskWrap.style.display = 'none';
+    qList.style.display = '';
+    const questions = Array.isArray(qv && qv.questions) ? qv.questions : [];
+    qTitle.textContent = `❓ 閱讀測驗（共${questions.length}題）`;
+    questions.forEach((item, i) => {
+      qList.innerHTML += `
+        <li>
+          <span class="q-num">${i+1}.</span>
+          <div>
+            ${escapeHtml(item.q || '')}
+            <span class="answer-line"></span>
+            <span class="answer-line"></span>
+          </div>
+        </li>`;
+    });
+  }
 
   // vocab cards
   const vocabWrap = document.getElementById('sheet-vocab');
   vocabWrap.innerHTML = '';
-  (qv.vocab || []).forEach(v => {
+  (qv && qv.vocab || []).forEach(v => {
     vocabWrap.innerHTML += `
       <div class="vocab-card-vertical">
         <div class="vocab-top-area">
-          <div class="vocab-zhuyin">${(v.zhuyin || '').trim().split(/[ \n、，,／/()（）\|]+/)[0]}</div>
-          <div class="tian-box first-char"><span>${(v.char || '').charAt(0)}</span></div>
+          <div class="vocab-zhuyin">${escapeHtml((v.zhuyin || '').trim().split(/[ \n、，,／/()（）\|]+/)[0])}</div>
+          <div class="tian-box first-char"><span>${escapeHtml((v.char || '').charAt(0))}</span></div>
         </div>
         <div class="vocab-practice-col">
           ${Array(10).fill('<div class="tian-box"></div>').join('')}
@@ -874,12 +1303,13 @@ function renderSheet(article, qv, math) {
   // math - rich situational card layout
   const mathGrid = document.getElementById('sheet-math');
   mathGrid.innerHTML = '';
-  const firstItem = math.math && math.math[0];
+  const mathItems = (math && Array.isArray(math.math)) ? math.math : [];
+  const firstItem = mathItems[0];
   const mathType = firstItem ? (firstItem.type || 'calc') : 'calc';
   const isWordQ = mathType === 'word';
   mathGrid.className = 'math-grid' + (isWordQ ? ' math-grid-word' : '');
 
-  (math.math || []).forEach((item, i) => {
+  mathItems.forEach((item, i) => {
     const num = `<span class="math-num">${i+1}.</span>`;
     if (isWordQ) {
       // word / situational type (clock, date, length)
@@ -887,14 +1317,14 @@ function renderSheet(article, qv, math) {
         <div class="math-card math-card-word">
           ${num}
           <div class="math-card-body">
-            <div class="math-context">${item.context || ''}</div>
-            <div class="math-question">${item.question || ''}</div>
+            <div class="math-context">${escapeHtml(item.context || '')}</div>
+            <div class="math-question">${escapeHtml(item.question || '')}</div>
             <div class="math-ans-row">答：<span class="math-ans-blank"></span></div>
           </div>
         </div>`;
     } else {
       // calc type with context
-      const expr = (item.expr || '').replace('□', '<span class="math-ans-box">□</span>');
+      const expr = escapeHtml(item.expr || '').replace('□', '<span class="math-ans-box">□</span>');
       mathGrid.innerHTML += `
         <div class="math-card">
           ${num}
@@ -909,17 +1339,61 @@ function renderSheet(article, qv, math) {
   const answerGrid = document.getElementById('answer-grid');
   const answerSheet = document.getElementById('answer-sheet');
   const answerDate = document.getElementById('answer-date');
+  const readingAnsBlock = document.getElementById('reading-answer-block');
+  const readingAnsList = document.getElementById('reading-answer-list');
+  const mathAnsBlock = document.getElementById('math-answer-block');
+
   if (answerDate) answerDate.textContent = document.getElementById('sheet-date').textContent;
+  readingAnsList.innerHTML = '';
   answerGrid.innerHTML = '';
-  if (math.math && math.math.length > 0) {
-    answerSheet.style.display = 'block';
-    (math.math || []).forEach((item, i) => {
+
+  let hasReadingAnswers = false;
+  if (isTiered) {
+    let ansNum = 0;
+    const ansGroupsHtml = tasks.map(task => {
+      const items = Array.isArray(task.items) ? task.items : [];
+      if (items.length === 0) return '';
+      const rowsHtml = items.map(item => {
+        ansNum += 1;
+        const type = String(item.type || '').toLowerCase().trim();
+        const isRef = type === 'opinion' || type === 'open';
+        const ansText = escapeHtml(item.answer || '\u2014');
+        const qShortRaw = String(item.q || '');
+        const qShort = escapeHtml(qShortRaw.length > 26 ? qShortRaw.substring(0, 26) + '\u2026' : qShortRaw);
+        return `
+          <div class="reading-ans-row">
+            <span class="reading-ans-num">第 ${ansNum} 題</span>
+            <span class="reading-ans-val">${isRef ? '（參考）' : ''}${ansText}</span>
+            <span class="reading-ans-q">${qShort}</span>
+          </div>`;
+      }).join('');
+      return `
+        <div class="reading-ans-group">
+          <div class="reading-ans-group-title">${escapeHtml(task.name || '')}</div>
+          ${rowsHtml}
+        </div>`;
+    }).join('');
+    if (ansNum > 0) {
+      hasReadingAnswers = true;
+      readingAnsList.innerHTML = ansGroupsHtml;
+    }
+  }
+  readingAnsBlock.style.display = hasReadingAnswers ? 'block' : 'none';
+
+  const hasMathAnswers = mathItems.length > 0;
+  if (hasMathAnswers) {
+    mathAnsBlock.style.display = 'block';
+    mathItems.forEach((item, i) => {
       const isWord = item.type === 'word';
       const exprText = isWord ? (item.question || '') : (item.expr || '');
       const shortExpr = exprText.length > 28 ? exprText.substring(0,28) + '\u2026' : exprText;
-      answerGrid.innerHTML += `<div class="answer-item"><span class="ans-num">第 ${i+1} 題</span><span class="ans-val">${item.answer || '\u2014'}</span><span class="ans-expr">${shortExpr}</span></div>`;
+      answerGrid.innerHTML += `<div class="answer-item"><span class="ans-num">第 ${i+1} 題</span><span class="ans-val">${escapeHtml(item.answer || '\u2014')}</span><span class="ans-expr">${escapeHtml(shortExpr)}</span></div>`;
     });
+  } else {
+    mathAnsBlock.style.display = 'none';
   }
+
+  answerSheet.style.display = (hasReadingAnswers || hasMathAnswers) ? 'block' : 'none';
 }
 
 function getWeekOfMonth(d) {
