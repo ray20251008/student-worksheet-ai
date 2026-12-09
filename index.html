@@ -957,7 +957,7 @@ async function callGemini(apiKey, systemPrompt, userPrompt, retries = 6) {
     const model = models[i % models.length];
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
     const payload = { contents: [{ parts: [{ text: systemPrompt + '\n\n' + userPrompt }] }] };
-    payload.generationConfig = { responseMimeType: "application/json" };
+    payload.generationConfig = { responseMimeType: "application/json", maxOutputTokens: 16384 };
     
     try {
       const res = await fetch(url, {
@@ -1076,29 +1076,14 @@ ${selectedTaskDesc}
 - order 的 options 必須打亂原本發生的順序（不能直接是 1、2、3），answer 依 options 的順序寫出對應數字（例如 "3、1、2"）。
 - opinion 與 open 的 options 必須是 []，answer 寫一句簡短的參考答案。
 
-2. "vocab"：從文章中盡量選出最多40個重要生字（若文章不夠長則盡量多選），每個物件含：
+2. "vocab"：從文章中盡量選出最多40個不重複的重要生字（若文章不夠長則盡量多選，絕不可重複相同字，達40個即立刻結束陣列），每個物件含：
    - "char"（單一漢字）
    - "zhuyin"（根據文章上下文，只給一個正確的注音，不可給多個，例如 ㄅㄠ）
    - "radical"（部首，例如 木）
    - "strokes"（總筆畫數，數字）
 
-只輸出純 JSON，格式範例：
-{
-  "tasks": [
-    {
-      "name": "任務一：找一找",
-      "hint": "答案在文章裡",
-      "items": [
-        {"type": "choice", "q": "冬至這天，大家常吃什麼？", "options": ["粽子", "湯圓", "月餅"], "answer": "湯圓"},
-        {"type": "truefalse", "q": "阿明和爸爸一起做湯圓。", "options": [], "answer": "不對"},
-        {"type": "fill", "q": "湯圓是用（　）做的。", "options": ["麵粉", "糯米粉", "白米"], "answer": "糯米粉"}
-      ]
-    }
-  ],
-  "vocab": [
-    {"char": "冬", "zhuyin": "ㄉㄨㄥ", "radical": "冫", "strokes": 5}
-  ]
-}
+只輸出精簡純 JSON（不要多餘換行或重複項目），格式範例：
+{"tasks":[{"name":"任務一：找一找","hint":"答案在文章裡","items":[{"type":"choice","q":"冬至這天，大家常吃什麼？","options":["粽子","湯圓","月餅"],"answer":"湯圓"},{"type":"truefalse","q":"阿明和爸爸一起做湯圓。","options":[],"answer":"不對"},{"type":"fill","q":"湯圓是用（　）做的。","options":["麵粉","糯米粉","白米"],"answer":"糯米粉"}]}],"vocab":[{"char":"冬","zhuyin":"ㄉㄨㄥ","radical":"冫","strokes":5}]}
   `;
 }
 
@@ -1169,6 +1154,93 @@ function showError(msg) {
     `<div class="error-msg">⚠️ ${escapeHtml(msg)}</div>`;
 }
 
+function tryRepairTruncatedJson(raw) {
+  const start = raw.indexOf('{');
+  if (start === -1) return null;
+  const text = raw.slice(start);
+  let inString = false;
+  let escaped = false;
+  const stack = [];
+  const safeCuts = [];
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === '{' || ch === '[') {
+      stack.push(ch);
+    } else if (ch === '}' || ch === ']') {
+      const top = stack[stack.length - 1];
+      if ((ch === '}' && top === '{') || (ch === ']' && top === '[')) {
+        stack.pop();
+        if (ch === '}' && stack[stack.length - 1] === '[') {
+          safeCuts.push({ index: i, remaining: stack.slice() });
+        }
+      }
+    }
+  }
+
+  for (let k = safeCuts.length - 1; k >= Math.max(0, safeCuts.length - 5); k--) {
+    const cut = safeCuts[k];
+    const closer = cut.remaining
+      .slice()
+      .reverse()
+      .map(c => (c === '{' ? '}' : ']'))
+      .join('');
+    try {
+      return JSON.parse(text.slice(0, cut.index + 1) + closer);
+    } catch (_) {
+      // continue stepping back
+    }
+  }
+  return null;
+}
+
+function parseGeminiJson(raw) {
+  const stripped = String(raw || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+  const m = stripped.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+  const candidate = m ? m[0] : stripped;
+  try {
+    return JSON.parse(candidate);
+  } catch (err) {
+    const repaired = tryRepairTruncatedJson(stripped);
+    if (repaired) {
+      console.warn('偵測到 AI 回覆 JSON 遭截斷，已自動修復並保留完整題目。');
+      return repaired;
+    }
+    throw err;
+  }
+}
+
+async function callGeminiJson(apiKey, systemPrompt, userPrompt, validateFn, maxAttempts = 2) {
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const raw = await callGemini(apiKey, systemPrompt, userPrompt);
+      const parsed = parseGeminiJson(raw);
+      if (validateFn && !validateFn(parsed)) {
+        throw new Error('AI 回覆格式不完整');
+      }
+      return parsed;
+    } catch (err) {
+      lastErr = err;
+      if (err.message && err.message.includes('API key not valid')) throw err;
+      console.warn(`JSON 解析/驗證失敗，重試第 ${attempt}/${maxAttempts} 次：`, err);
+    }
+  }
+  throw lastErr;
+}
+
 async function generate() {
   const apiKey = document.getElementById('api-key').value.trim();
   if (!apiKey) { showError('請先輸入 Gemini API Key！'); return; }
@@ -1184,32 +1256,40 @@ async function generate() {
     const readingLevel = document.getElementById('reading-level').value;
     const mathLevel = document.getElementById('math-level').value;
 
-    const SYS = '你是一位台灣國小語文老師助理，只輸出 JSON，不加任何說明或 Markdown 符號。';
+    const SYS = '你是一位台灣國小語文老師助理，只輸出精簡純 JSON，不加任何說明或 Markdown 符號，絕不重複循環輸出。';
 
     // ── 1. Questions + Vocab ──
     const qvPrompt = getReadingVocabPrompt(readingLevel, grade, article);
-    const qvRaw = await callGemini(apiKey, SYS, qvPrompt);
+    const qvData = await callGeminiJson(apiKey, SYS, qvPrompt, data => {
+      if (!data || typeof data !== 'object') return false;
+      if (readingLevel === 'original') {
+        return Array.isArray(data.questions) && data.questions.length > 0;
+      }
+      return Array.isArray(data.tasks) && data.tasks.length > 0;
+    });
+
+    // Deduplicate vocab and enforce strict 40 limit
+    if (qvData && Array.isArray(qvData.vocab)) {
+      const seen = new Set();
+      qvData.vocab = qvData.vocab.filter(v => {
+        const ch = String(v && v.char || '').trim().charAt(0);
+        if (!ch || seen.has(ch)) return false;
+        seen.add(ch);
+        return true;
+      }).slice(0, 40);
+    }
 
     // ── 2. Math ──
     const mathPrompt = getMathPrompt(mathLevel, grade);
-    const mathRaw = await callGemini(apiKey, SYS, mathPrompt + `
+    const mathData = await callGeminiJson(apiKey, SYS, mathPrompt + `
 
-請輸出30題，只輸出純 JSON，不加任何說明，格式為：
+請輸出30題，只輸出精簡純 JSON，不加任何說明，達30題即立刻結束，格式為：
 {"math":[...30個題目物件...]}
-`);
+`, data => data && Array.isArray(data.math) && data.math.length > 0);
 
-    // parse
-    const clean = s => {
-      let m = s.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
-      return m ? m[0] : s;
-    };
-    const qvData = JSON.parse(clean(qvRaw));
-    // Enforce strict 40 limit for vocab
-    if (qvData && qvData.vocab) {
-      qvData.vocab = qvData.vocab.slice(0, 40);
+    if (mathData && Array.isArray(mathData.math)) {
+      mathData.math = mathData.math.slice(0, 30);
     }
-
-    const mathData = JSON.parse(clean(mathRaw));
 
     renderSheet(article, qvData, mathData, readingLevel);
     document.getElementById('preview-area').style.display = 'block';
